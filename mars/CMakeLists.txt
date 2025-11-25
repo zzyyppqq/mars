@@ -85,3 +85,42 @@ if(ANDROID)
                         ${SSL_LIB}
                         ${CRYPT_LIB})
 endif()
+
+if(APPLE)
+    message(STATUS "Building on Apple platform")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+        message(STATUS "Building for macOS")
+        # 设置macOS特定变量
+        set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Build architectures for Mac OS X")
+
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        message(STATUS "Building for iOS")
+        # 设置iOS特定变量
+        set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Build architectures for iOS")
+    endif()
+endif()
+
+if (APPLE)
+    find_library(z-lib z)
+    find_package(OpenSSL REQUIRED)
+
+    link_directories(xlog comm boost zstd)
+    # xlog_main
+    include_directories(comm/xlogger)
+    add_executable(xlog_main test/xlog_main.cpp)
+    target_link_libraries(xlog_main
+            xlog
+            mars-boost
+            comm
+            libzstd_static
+            ${z-lib}
+            OpenSSL::Crypto
+            "-framework Foundation"
+            )
+#    target_link_libraries(xlog_main PUBLIC "-framework Foundation")
+#    # 如果MD5来自OpenSSL，那么需要找到OpenSSL并链接
+#    # 使用FindOpenSSL模块
+#    find_package(OpenSSL REQUIRED)
+#    target_link_libraries(xlog_main PUBLIC OpenSSL::Crypto)
+
+endif ()
